@@ -9,25 +9,33 @@ import { User } from "@supabase/supabase-js";
 export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const supabase = createClient();
   const router = useRouter();
   const pathname = usePathname();
+  
+  const supabase = createClient();
 
   useEffect(() => {
+    // 1. Get initial user session
     const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-      setLoading(false);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        setUser(user);
+      } catch (error) {
+        console.error("Error fetching user:", error);
+      } finally {
+        setLoading(false);
+      }
     };
     getUser();
 
-    // Listen for auth changes (login/logout)
+    // 2. Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      setLoading(false);
     });
 
     return () => subscription.unsubscribe();
-  }, [supabase.auth]);
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -37,7 +45,6 @@ export default function Navbar() {
 
   return (
     <nav className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-      {/* Logo area */}
       <Link href="/" className="flex items-center gap-2">
         <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
           AI
@@ -47,7 +54,6 @@ export default function Navbar() {
         </span>
       </Link>
 
-      {/* Navigation links (only show if logged in) */}
       {user && (
         <div className="hidden md:flex gap-6 text-sm font-medium text-gray-600">
           <Link href="/dashboard" className={`hover:text-blue-600 transition ${pathname === '/dashboard' ? 'text-blue-600' : ''}`}>Dashboard</Link>
@@ -57,7 +63,6 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Auth buttons */}
       <div className="flex gap-4 items-center">
         {!loading && (
           <>
