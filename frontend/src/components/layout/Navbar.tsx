@@ -23,12 +23,18 @@ export default function Navbar() {
 
       {/* Auth buttons */}
       <div className="flex gap-4">
-        <button className="text-sm font-medium text-gray-600 hover:text-gray-900">
+        <Link 
+          href="/login" 
+          className="text-sm font-medium text-gray-600 hover:text-gray-900 flex items-center"
+        >
           Log in
-        </button>
-        <button className="text-sm font-medium bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        </Link>
+        <Link 
+          href="/login" 
+          className="text-sm font-medium bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+        >
           Sign up
-        </button>
+        </Link>
       </div>
     </nav>
   );
